@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuit 1.0 — Emotionale Schwarmintelligenz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --bg: #0a0a12;
+            --panel: #12121c;
+            --accent: #7c3aed;
+            --accent2: #a855f7;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: #e2e8f0;
+            font-family: 'Inter', system_ui, sans-serif;
+            overflow: hidden;
+        }
+        
+        .header {
+            padding: 16px 24px;
+            background: var(--panel);
+            border-bottom: 1px solid #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #7c3aed, #c026d3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+        
+        .main {
+            display: flex;
+            height: calc(100vh - 68px);
+        }
+        
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        canvas {
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            background: #0f0f1a;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: var(--panel);
+            border-left: 1px solid #1f2937;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stats {
+            background: #0a0a12;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        
+        .stats h3 {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #e0e7ff;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgb(124 58 237 / 0.3);
+        }
+        
+        .btn-secondary {
+            background: #1f2937;
+            color: #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #374151;
+        }
+        
+        .btn-danger {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+        
+        .btn-danger:hover {
+            background: #5f1515;
+        }
+        
+        .slider-group {
+            margin-top: 8px;
+        }
+        
+        .slider-group label {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            accent-color: #7c3aed;
+        }
+        
+        .legend {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>Circuit 1.0</h1>
+            <div class="subtitle">Emotionale Schwarmintelligenz • Loyalität &amp; Freundschaft</div>
+        </div>
+        <div style="text-align: right; font-size: 13px; color: #64748b;">
+            Phase 1 • Simulation
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- Canvas -->
+        <div class="canvas-container">
+            <canvas id="canvas" width="920" height="680"></canvas>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="stats">
+                <h3>Live-Statistiken</h3>
+                <div class="stat-row">
+                    <span>Schritt</span>
+                    <span class="stat-value" id="step">0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Agenten</span>
+                    <span class="stat-value" id="agentCount">12</span>
+                </div>
+                <div class="stat-row">
+                    <span>Ø Energie</span>
+                    <span class="stat-value" id="avgEnergy">100.0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Ø Freundschaft</span>
+                    <span class="stat-value" id="avgBonding">0.24</span>
+                </div>
+                <div class="stat-row">
+                    <span>Ø Stimmung</span>
+                    <span class="stat-value" id="avgMood">0.75</span>
+                </div>
+                <div class="stat-row">
+                    <span>Starke Bindungen</span>
+                    <span class="stat-value" id="strongBonds">0</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="toggleSimulation()" id="playBtn" class="btn-primary">
+                    ▶️ Start
+                </button>
+                <button onclick="resetSimulation()" class="btn-secondary">
+                    🔄 Reset
+                </button>
+                <button onclick="addAgent()" class="btn-secondary">
+                    + Agent hinzufügen
+                </button>
+            </div>
+
+            <div class="slider-group">
+                <label>Simulationsgeschwindigkeit</label>
+                <input type="range" id="speedSlider" min="10" max="120" step="5" value="60" oninput="updateSpeed()">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b;">
+                    <span>Langsam</span>
+                    <span>Schnell</span>
+                </div>
+            </div>
+
+            <div class="slider-group">
+                <label>Freundschaftsschwelle</label>
+                <input type="range" id="thresholdSlider" min="0.3" max="0.85" step="0.05" value="0.55" oninput="updateThreshold()">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b;">
+                    <span>0.3</span>
+                    <span id="thresholdValue">0.55</span>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #c084fc;"></div>
+                    <span>Hohe Stimmung</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #64748b;"></div>
+                    <span>Niedrige Stimmung</span>
+                </div>
+                <div class="legend-item">
+                    <div style="width: 24px; height: 2px; background: #a855f7; border-radius: 2px;"></div>
+                    <span>Starke Freundschaft</span>
+                </div>
+                <div style="font-size:11px; color:#64748b; margin-top:6px;">
+                    Farbe = aktuelle emotionale Stimmung<br>
+                    Größe = Energielevel
+                </div>
+            </div>
+
+            <div class="info-text" style="margin-top: auto; padding-top: 12px; border-top: 1px solid #1f2937;">
+                Emotionale Ansteckung aktiv.<br>
+                Stimmung breitet sich über starke Freundschaften aus.<br>
+                Loyalität &amp; Nähe formen den Schwarm.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        
+        let agents = [];
+        let stepCount = 0;
+        let running = false;
+        let interval = null;
+        let friendshipThreshold = 0.55;
+        let simulationSpeed = 60;
+
+        class Agent {
+            constructor(id, x, y) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.energy = 100;
+                this.mood = 0.68 + Math.random() * 0.22;   // 0.68 - 0.90 initial mood
+                this.bindings = {};           // id -> friendship strength (0.0 - 1.0)
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = (Math.random() - 0.5) * 0.8;
+            }
+        }
+
+        function initAgents(count = 12) {
+            agents = [];
+            for (let i = 0; i < count; i++) {
+                const agent = new Agent(
+                    i, 
+                    Math.random() * (canvas.width - 80) + 40, 
+                    Math.random() * (canvas.height - 80) + 40
+                );
+                agents.push(agent);
+            }
+            
+            // Initialize friendship matrix (symmetric weak bonds)
+            for (let a of agents) {
+                for (let b of agents) {
+                    if (a.id !== b.id) {
+                        const initial = Math.random() * 0.25 + 0.12;
+                        a.bindings[b.id] = initial;
+                    }
+                }
+            }
+        }
+
+        function getStrongestFriend(agent) {
+            let bestId = null;
+            let bestValue = 0;
+            
+            for (let [id, value] of Object.entries(agent.bindings)) {
+                if (value > bestValue) {
+                    bestValue = value;
+                    bestId = parseInt(id);
+                }
+            }
+            
+            if (bestId === null) return null;
+            return agents.find(a => a.id === bestId);
+        }
+
+        function simulateStep() {
+            stepCount++;
+            document.getElementById("step").textContent = stepCount;
+
+            for (let agent of agents) {
+                // Energy decay
+                agent.energy = Math.max(12, agent.energy - 0.38);
+                
+                // Find neighbors within interaction radius
+                const neighbors = [];
+                for (let other of agents) {
+                    if (other.id === agent.id) continue;
+                    const dx = other.x - agent.x;
+                    const dy = other.y - agent.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 95 && dist > 0.1) {
+                        neighbors.push({agent: other, dist: dist});
+                    }
+                }
+                
+                if (neighbors.length > 0) {
+                    // Find best friend among neighbors
+                    let bestFriend = null;
+                    let bestBinding = 0;
+                    
+                    for (let n of neighbors) {
+                        const binding = agent.bindings[n.agent.id] || 0;
+                        if (binding > bestBinding) {
+                            bestBinding = binding;
+                            bestFriend = n.agent;
+                        }
+                    }
+                    
+                    if (bestFriend && bestBinding > friendshipThreshold) {
+                        // Move towards best friend
+                        const dx = bestFriend.x - agent.x;
+                        const dy = bestFriend.y - agent.y;
+                        const dist = Math.max(0.1, Math.sqrt(dx*dx + dy*dy));
+                        
+                        const moveSpeed = 1.9;
+                        agent.x += (dx / dist) * moveSpeed;
+                        agent.y += (dy / dist) * moveSpeed;
+                        
+                        // Strengthen friendship through proximity
+                        const newBond = Math.min(1.0, bestBinding + 0.014);
+                        agent.bindings[bestFriend.id] = newBond;
+                        bestFriend.bindings[agent.id] = newBond; // symmetric
+                        
+                        // Energy sharing (loyalty in action)
+                        if (agent.energy > 68 && bestFriend.energy < 42) {
+                            const transfer = 8.5;
+                            agent.energy -= transfer;
+                            bestFriend.energy = Math.min(100, bestFriend.energy + transfer);
+                            
+                            // Big boost to friendship when helping
+                            const boosted = Math.min(1.0, newBond + 0.035);
+                            agent.bindings[bestFriend.id] = boosted;
+                            bestFriend.bindings[agent.id] = boosted;
+                        }
+                    } else {
+                        // Gentle random exploration when no strong friend nearby
+                        agent.vx += (Math.random() - 0.5) * 0.3;
+                        agent.vy += (Math.random() - 0.5) * 0.3;
+                        
+                        // Dampen velocity
+                        agent.vx *= 0.96;
+                        agent.vy *= 0.96;
+                        
+                        agent.x += agent.vx;
+                        agent.y += agent.vy;
+                    }
+                } else {
+                    // No neighbors - slow random drift
+                    agent.vx *= 0.97;
+                    agent.vy *= 0.97;
+                    agent.x += agent.vx * 0.6;
+                    agent.y += agent.vy * 0.6;
+                }
+                
+                // Emotional contagion (mood spreads between close friends)
+                let moodPull = 0;
+                let pullWeight = 0;
+                
+                for (let other of agents) {
+                    if (other.id === agent.id) continue;
+                    const bond = agent.bindings[other.id] || 0;
+                    
+                    if (bond > 0.42) {
+                        const weight = bond * 1.1;
+                        moodPull += other.mood * weight;
+                        pullWeight += weight;
+                    }
+                }
+                
+                if (pullWeight > 0.15) {
+                    const target = moodPull / pullWeight;
+                    // Gradual emotional influence (contagion)
+                    agent.mood = agent.mood * 0.72 + target * 0.28;
+                }
+                
+                // Mood also slowly follows own energy level
+                const energyMood = agent.energy / 115;
+                agent.mood = agent.mood * 0.88 + energyMood * 0.12;
+                
+                // Clamp mood
+                agent.mood = Math.max(0.18, Math.min(1.0, agent.mood));
+                
+                // Keep agents inside canvas
+                agent.x = Math.max(25, Math.min(canvas.width - 25, agent.x));
+                agent.y = Math.max(25, Math.min(canvas.height - 25, agent.y));
+            }
+            
+            updateStats();
+            draw();
+        }
+
+        function draw() {
+            ctx.fillStyle = "#0f0f1a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw friendship lines first (behind agents)
+            ctx.strokeStyle = "#a855f7";
+            for (let i = 0; i < agents.length; i++) {
+                for (let j = i + 1; j < agents.length; j++) {
+                    const a = agents[i];
+                    const b = agents[j];
+                    const bond = (a.bindings[b.id] || 0);
+                    
+                    if (bond > 0.48) {
+                        const alpha = Math.min(0.85, (bond - 0.48) * 2.2);
+                        ctx.globalAlpha = alpha;
+                        ctx.lineWidth = 1.2 + (bond - 0.5) * 3.5;
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.globalAlpha = 1.0;
+            ctx.lineWidth = 1;
+            
+            // Draw agents
+            for (let agent of agents) {
+                const energyRatio = agent.energy / 100;
+                const radius = 6.5 + energyRatio * 7.5;
+                
+                // Glow effect based on energy + mood
+                const moodFactor = (agent.mood - 0.5) * 0.6;
+                if (energyRatio > 0.6 || agent.mood > 0.78) {
+                    ctx.shadowColor = agent.mood > 0.72 ? "#c084fc" : "#67f6b8";
+                    ctx.shadowBlur = 16 + moodFactor * 8;
+                } else if (energyRatio < 0.35 || agent.mood < 0.35) {
+                    ctx.shadowColor = "#f87171";
+                    ctx.shadowBlur = 10;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+                
+                // Color based on mood (emotional state)
+                let color;
+                if (agent.mood > 0.78)      color = "#e0aaff";      // very high mood - bright violet
+                else if (agent.mood > 0.65) color = "#c084fc";      // high mood - purple
+                else if (agent.mood > 0.48) color = "#a78bfa";      // neutral-good
+                else if (agent.mood > 0.32) color = "#818cf8";      // lower mood - blueish
+                else                        color = "#64748b";      // low mood - muted gray-blue
+                
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(agent.x, agent.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Inner highlight (brighter when high mood)
+                ctx.shadowBlur = 0;
+                const highlightAlpha = 0.28 + (agent.mood - 0.4) * 0.35;
+                ctx.fillStyle = `rgba(255,255,255,${Math.max(0.2, Math.min(0.65, highlightAlpha))})`;
+                ctx.beginPath();
+                ctx.arc(agent.x - radius*0.22, agent.y - radius*0.22, radius * 0.32, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function updateStats() {
+            let totalEnergy = 0;
+            let totalBonding = 0;
+            let totalMood = 0;
+            let bondCount = 0;
+            let strongCount = 0;
+            
+            for (let a of agents) {
+                totalEnergy += a.energy;
+                totalMood += a.mood;
+                
+                for (let [id, val] of Object.entries(a.bindings)) {
+                    if (parseInt(id) > a.id) { // count each bond only once
+                        totalBonding += val;
+                        bondCount++;
+                        if (val > 0.65) strongCount++;
+                    }
+                }
+            }
+            
+            const avgEnergy = (totalEnergy / agents.length).toFixed(1);
+            const avgBond = bondCount > 0 ? (totalBonding / bondCount).toFixed(2) : "0.00";
+            const avgMood = (totalMood / agents.length).toFixed(2);
+            
+            document.getElementById("avgEnergy").textContent = avgEnergy;
+            document.getElementById("avgBonding").textContent = avgBond;
+            document.getElementById("avgMood").textContent = avgMood;
+            document.getElementById("strongBonds").textContent = strongCount;
+            document.getElementById("agentCount").textContent = agents.length;
+        }
+
+        function updateSpeed() {
+            simulationSpeed = parseInt(document.getElementById("speedSlider").value);
+            if (running) {
+                clearInterval(interval);
+                interval = setInterval(simulateStep, simulationSpeed);
+            }
+        }
+
+        function updateThreshold() {
+            friendshipThreshold = parseFloat(document.getElementById("thresholdSlider").value);
+            document.getElementById("thresholdValue").textContent = friendshipThreshold.toFixed(2);
+        }
+
+        function toggleSimulation() {
+            const btn = document.getElementById("playBtn");
+            
+            if (!running) {
+                running = true;
+                btn.innerHTML = "⏸️ Pause";
+                btn.classList.remove("btn-primary");
+                btn.classList.add("btn-danger");
+                interval = setInterval(simulateStep, simulationSpeed);
+            } else {
+                running = false;
+                btn.innerHTML = "▶️ Start";
+                btn.classList.remove("btn-danger");
+                btn.classList.add("btn-primary");
+                clearInterval(interval);
+            }
+        }
+
+        function resetSimulation() {
+            const wasRunning = running;
+            if (running) {
+                clearInterval(interval);
+                running = false;
+            }
+            
+            stepCount = 0;
+            document.getElementById("step").textContent = "0";
+            document.getElementById("playBtn").innerHTML = "▶️ Start";
+            document.getElementById("playBtn").classList.remove("btn-danger");
+            document.getElementById("playBtn").classList.add("btn-primary");
+            
+            initAgents(12);
+            updateStats();
+            draw();
+            
+            if (wasRunning) {
+                setTimeout(() => {
+                    running = true;
+                    document.getElementById("playBtn").innerHTML = "⏸️ Pause";
+                    document.getElementById("playBtn").classList.remove("btn-primary");
+                    document.getElementById("playBtn").classList.add("btn-danger");
+                    interval = setInterval(simulateStep, simulationSpeed);
+                }, 80);
+            }
+        }
+
+        function addAgent() {
+            const wasRunning = running;
+            if (running) {
+                clearInterval(interval);
+                running = false;
+            }
+            
+            const newId = agents.length;
+            const newAgent = new Agent(
+                newId,
+                Math.random() * (canvas.width - 100) + 50,
+                Math.random() * (canvas.height - 100) + 50
+            );
+            
+            // Initialize bonds with existing agents
+            for (let existing of agents) {
+                const initBond = Math.random() * 0.28 + 0.15;
+                newAgent.bindings[existing.id] = initBond;
+                existing.bindings[newId] = initBond;
+            }
+            
+            agents.push(newAgent);
+            updateStats();
+            draw();
+            
+            if (wasRunning) {
+                running = true;
+                document.getElementById("playBtn").innerHTML = "⏸️ Pause";
+                document.getElementById("playBtn").classList.remove("btn-primary");
+                document.getElementById("playBtn").classList.add("btn-danger");
+                interval = setInterval(simulateStep, simulationSpeed);
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener("keydown", function(e) {
+            if (e.key === " ") {
+                e.preventDefault();
+                toggleSimulation();
+            }
+            if (e.key.toLowerCase() === "r") {
+                resetSimulation();
+            }
+        });
+
+        // Initial start
+        function startCircuit() {
+            initAgents(12);
+            updateStats();
+            draw();
+            
+            // Auto-start after short delay
+            setTimeout(() => {
+                const btn = document.getElementById("playBtn");
+                running = true;
+                btn.innerHTML = "⏸️ Pause";
+                btn.classList.remove("btn-primary");
+                btn.classList.add("btn-danger");
+                interval = setInterval(simulateStep, simulationSpeed);
+            }, 420);
+        }
+
+        // Boot
+        window.onload = function() {
+            startCircuit();
+        };
+    </script>
+</body>
+</html>
