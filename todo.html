@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List — Task Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #12121c;
+            --bg-tertiary: #1a1a2e;
+            --accent: #7c3aed;
+            --accent-light: #a855f7;
+            --accent-lighter: #c084fc;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #64748b;
+            --border: #1f2937;
+        }
+        
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 36px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #7c3aed, #c026d3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 20px;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .stat-card .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-lighter);
+        }
+        
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        
+        .input-section input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+        }
+        
+        .input-section input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+        
+        .input-section input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+        
+        .btn-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-success:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .filter-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+        
+        .filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .todo-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .todo-item:hover {
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+        
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+        
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .todo-item.completed .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .checkbox:hover {
+            border-color: var(--accent);
+        }
+        
+        .checkmark {
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .todo-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .todo-text {
+            font-size: 15px;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+        
+        .todo-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+        
+        .priority-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: fit-content;
+        }
+        
+        .priority-high {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+        
+        .priority-medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+        }
+        
+        .priority-low {
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+        }
+        
+        .due-date {
+            padding: 2px 8px;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 4px;
+            color: var(--accent-lighter);
+        }
+        
+        .todo-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 640px) {
+            header h1 {
+                font-size: 28px;
+            }
+            
+            .stats-bar {
+                gap: 10px;
+            }
+            
+            .stat-card {
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+            
+            .stat-card .value {
+                font-size: 20px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .filter-buttons {
+                justify-content: center;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .action-buttons {
+                width: 100%;
+            }
+            
+            .todo-item {
+                flex-wrap: wrap;
+            }
+            
+            .todo-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Todo List</h1>
+            <p>Stay organized and productive with local storage</p>
+        </header>
+        
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="label">Total Tasks</div>
+                <div class="value" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Completed</div>
+                <div class="value" id="completedCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Remaining</div>
+                <div class="value" id="remainingCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Completion</div>
+                <div class="value" id="completionPercent">0%</div>
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" id="todoInput" placeholder="Add a new task...">
+            <select id="prioritySelect" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 15px;">
+                <option value="low">Low</option>
+                <option value="medium" selected>Normal</option>
+                <option value="high">High</option>
+            </select>
+            <input type="date" id="dueDateInput" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 15px;">
+            <button class="btn btn-primary" onclick="addTodo()">
+                ✨ Add Task
+            </button>
+        </div>
+        
+        <div class="action-bar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search tasks..." onkeyup="filterTodos()">
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary btn-small" onclick="sortTodos('date')">📅 Sort by Date</button>
+                <button class="btn btn-secondary btn-small" onclick="sortTodos('priority')">⚡ Sort by Priority</button>
+                <button class="btn btn-danger btn-small" onclick="clearCompleted()">🗑️ Clear Done</button>
+            </div>
+        </div>
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('all')">All</button>
+            <button class="filter-btn" onclick="setFilter('active')">Active</button>
+            <button class="filter-btn" onclick="setFilter('completed')">Completed</button>
+            <button class="filter-btn" onclick="setFilter('high')">High Priority</button>
+        </div>
+        
+        <div class="todo-list" id="todoList"></div>
+    </div>
+
+    <script>
+        // Constants
+        const STORAGE_KEY = 'todos';
+        const FILTERS = {
+            all: (todo) => true,
+            active: (todo) => !todo.completed,
+            completed: (todo) => todo.completed,
+            high: (todo) => todo.priority === 'high'
+        };
+        
+        let todos = [];
+        let currentFilter = 'all';
+        let currentSort = 'date';
+        let searchQuery = '';
+
+        // Load todos from localStorage
+        function loadTodos() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            todos = stored ? JSON.parse(stored) : [];
+            render();
+        }
+
+        // Save todos to localStorage
+        function saveTodos() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        }
+
+        // Add new todo
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const priority = document.getElementById('prioritySelect').value;
+            const dueDate = document.getElementById('dueDateInput').value;
+            
+            if (input.value.trim() === '') {
+                alert('Please enter a task!');
+                return;
+            }
+
+            const todo = {
+                id: Date.now(),
+                text: input.value.trim(),
+                completed: false,
+                priority: priority,
+                dueDate: dueDate,
+                createdAt: new Date().toISOString()
+            };
+
+            todos.push(todo);
+            saveTodos();
+            
+            // Clear inputs
+            input.value = '';
+            document.getElementById('prioritySelect').value = 'medium';
+            document.getElementById('dueDateInput').value = '';
+            input.focus();
+            
+            render();
+        }
+
+        // Toggle todo completion
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos();
+                render();
+            }
+        }
+
+        // Delete todo
+        function deleteTodo(id) {
+            if (confirm('Delete this task?')) {
+                todos = todos.filter(t => t.id !== id);
+                saveTodos();
+                render();
+            }
+        }
+
+        // Edit todo
+        function editTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+            
+            const newText = prompt('Edit task:', todo.text);
+            if (newText && newText.trim() !== '') {
+                todo.text = newText.trim();
+                saveTodos();
+                render();
+            }
+        }
+
+        // Set filter
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            render();
+        }
+
+        // Sort todos
+        function sortTodos(type) {
+            currentSort = type;
+            
+            todos.sort((a, b) => {
+                if (type === 'date') {
+                    if (a.dueDate && b.dueDate) {
+                        return new Date(a.dueDate) - new Date(b.dueDate);
+                    }
+                    return a.dueDate ? -1 : 1;
+                } else if (type === 'priority') {
+                    const priorityOrder = { high: 0, medium: 1, low: 2 };
+                    return priorityOrder[a.priority] - priorityOrder[b.priority];
+                }
+            });
+            
+            saveTodos();
+            render();
+        }
+
+        // Filter todos by search
+        function filterTodos() {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            render();
+        }
+
+        // Clear completed todos
+        function clearCompleted() {
+            if (confirm('Delete all completed tasks?')) {
+                todos = todos.filter(t => !t.completed);
+                saveTodos();
+                render();
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Check if date is overdue
+        function isOverdue(dateString) {
+            if (!dateString) return false;
+            return new Date(dateString) < new Date() && dateString !== '';
+        }
+
+        // Update stats
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const remaining = total - completed;
+            const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('completionPercent').textContent = percent + '%';
+        }
+
+        // Render todos
+        function render() {
+            const filtered = todos.filter(todo => {
+                const matchesFilter = FILTERS[currentFilter](todo);
+                const matchesSearch = todo.text.toLowerCase().includes(searchQuery);
+                return matchesFilter && matchesSearch;
+            });
+
+            const todoList = document.getElementById('todoList');
+            todoList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h2>No tasks yet</h2>
+                        <p>Add a task to get started!</p>
+                    </div>
+                `;
+                updateStats();
+                return;
+            }
+
+            filtered.forEach(todo => {
+                const overdue = isOverdue(todo.dueDate);
+                const todoElement = document.createElement('div');
+                todoElement.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                
+                todoElement.innerHTML = `
+                    <div class="checkbox" onclick="toggleTodo(${todo.id})">
+                        ${todo.completed ? '<div class="checkmark">✓</div>' : ''}
+                    </div>
+                    <div class="todo-content">
+                        <div class="todo-text">${escapeHtml(todo.text)}</div>
+                        <div class="todo-meta">
+                            <span class="priority-badge priority-${todo.priority}">${todo.priority}</span>
+                            ${todo.dueDate ? `<span class="due-date ${overdue && !todo.completed ? 'style="background: rgba(239, 68, 68, 0.15); color: #fca5a5;"' : ''}">${overdue && !todo.completed ? '🔴' : '📅'} ${formatDate(todo.dueDate)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn btn-secondary btn-small" onclick="editTodo(${todo.id})">✏️ Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteTodo(${todo.id})">🗑️ Delete</button>
+                    </div>
+                `;
+                
+                todoList.appendChild(todoElement);
+            });
+
+            updateStats();
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enter key support
+        document.getElementById('todoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // Load todos on page load
+        window.addEventListener('DOMContentLoaded', loadTodos);
+    </script>
+</body>
+</html>
